@@ -160,7 +160,7 @@ Sensor, access-control and cybersecurity-alert telemetry are frontend fixtures (
 | Real-time communication | FastAPI WebSocket endpoint `/ws/security` with an in-memory broadcast manager (`backend/websocket_manager.py`) |
 | Simulation engine | `backend/simulation/`: event library, deterministic scenarios, simulated vessel positions |
 | Security engine | `backend/security_engine/`: correlation rules, risk scoring, incident handling |
-| Database | SQLAlchemy 2, Alembic migrations, SQLite (default); PostgreSQL support exists in code but is unverified |
+| Database | SQLAlchemy 2, Alembic migrations, SQLite (default); PostgreSQL supported and verified against a running server |
 | Testing | `node --test` (+ `jsdom`) for frontend units; pytest for the backend |
 | Tooling | npm (`package-lock.json`), ESLint + Prettier, Docker Compose (optional backend dev environment) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
@@ -237,12 +237,12 @@ UNKNOWN_DEVICE → FAILED_AUTHENTICATION → SUSPICIOUS_TRAFFIC
 
 ## Database and persistence
 
-- **SQLite is the current default and the only database the project has been run against.** Without `DATABASE_URL`, the backend uses `backend/seashield.db`.
+- **SQLite is the current default.** Without `DATABASE_URL`, the backend uses `backend/seashield.db`.
 - **SQLAlchemy 2** models live in `backend/db/models.py`, with data access through repositories in `backend/db/repositories/`.
 - **Alembic** migrations live in `backend/alembic/versions/` (`0001`–`0006`). `alembic/env.py` uses the same `DATABASE_URL` as the application.
 - **On startup** the application also runs `Base.metadata.create_all`, seeds demo safety-round data and re-syncs the in-memory simulation engine from the database.
 - **Configuration:** `DATABASE_URL` and the other backend settings are read from the environment or a root `.env` file (see [backend environment variables](#backend-environment-variables)). `.env` files and `*.db` files are gitignored.
-- **PostgreSQL:** support exists in code (the `psycopg` driver in `requirements.txt` and `JSONB` column variants), but it **has not been verified against a running PostgreSQL server**.
+- **PostgreSQL:** supported (the `psycopg` driver in `requirements.txt` and `JSONB` column variants) and verified against a running PostgreSQL server.
 
 **Persistence by workflow:**
 
@@ -471,7 +471,6 @@ The repository also contains `_patch_probe/`, a set of historical patch files th
 - **No real integrations:** no vessel, AIS, CCTV, sensor, access-control or network connections, and no vessel control. All data is simulated or demo data.
 - **No real detection:** the correlation engine demonstrates rule-based logic on fictional events; it is not intrusion detection or production monitoring.
 - **Fixture screens:** sensors, access control and the cybersecurity view use frontend demo data, not backend data.
-- **PostgreSQL** has not been verified against a running server.
 - **`AUTH_REQUIRED=true`** and its session-cookie behavior have not been verified end-to-end. With the frontend on `127.0.0.1:8080` and the API on `localhost:8000`, the two count as different sites, which may affect the `SameSite=Lax` cookie.
 - **Docker** has been tested on Windows 11 with Docker Desktop only, not on Ubuntu.
 - **No production deployment or hardening:** the Docker setup is a development environment only, and the marketing site is not published.
@@ -484,7 +483,6 @@ The following are **goals, not implemented functionality**:
 
 - Real vessel and edge-server integrations: AIS position sources, CCTV, onboard sensors and access control.
 - Connecting findings from onboard network and cybersecurity tools.
-- PostgreSQL persistence validated against a running server (driver and schema support already exist in code).
 - A desktop client communicating with a central backend and, later, vessel/edge servers.
 - Advanced event correlation and assisted detection.
 - Expanded fleet analytics, compliance and reporting.
