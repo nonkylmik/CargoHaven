@@ -4,7 +4,7 @@ The CargoHaven backend is a simulation-only FastAPI service (API version `1.9.0`
 
 For the product overview and the frontend, see the [root README](../README.md).
 
-- **Database:** SQLite by default (`backend/seashield.db`). PostgreSQL support exists in code but has not been verified against a running server.
+- **Database:** SQLite by default (`backend/seashield.db`). PostgreSQL is supported and has been verified against a running server.
 - **Python:** 3.12 or newer (provisional minimum, not yet declared in config). CI tests 3.12 and 3.13.
 - **Not included:** production deployment, TLS termination and hardening. The Docker setup below is for development only.
 
